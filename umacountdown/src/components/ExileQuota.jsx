@@ -79,16 +79,32 @@ async function lookup(username, week) {
   const matches = matchingMembers(circles, username, week);
   const previousMonths = new Map();
   const results = await Promise.all(matches.map(async ({ member, circle }) => {
-    let progress = weeklyFanProgress(member, null, circle.name, week, quotas[circle.circle_id]);
-    if (!progress && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
+    const clubMembers = circles.find((data) => data.circle.circle_id === circle.circle_id).members;
+    const target = quotas[circle.circle_id];
+    let previousMembers = [];
+    const needsHistory = clubMembers.some((trainer) =>
+      !weeklyFanProgress(trainer, null, circle.name, week, target));
+    if (needsHistory && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
       if (!previousMonths.has(circle.circle_id)) {
         previousMonths.set(circle.circle_id, fetchExileCircle(circle.circle_id, week.baselineMonth));
       }
       const previous = await previousMonths.get(circle.circle_id);
-      const previousMember = previous.members.find(({ viewer_id }) => viewer_id === member.viewer_id);
-      progress = weeklyFanProgress(member, previousMember, circle.name, week, quotas[circle.circle_id]);
+      previousMembers = previous.members;
     }
-    return { member, club: circle.name, progress };
+    const ranked = clubMembers.map((trainer) => ({
+      member: trainer,
+      progress: weeklyFanProgress(
+        trainer,
+        previousMembers.find(({ viewer_id }) => viewer_id === trainer.viewer_id),
+        circle.name,
+        week,
+        target,
+      ),
+    })).filter((row) => row.progress !== null).sort((a, b) =>
+      b.progress.earned - a.progress.earned
+      || (a.member.trainer_name ?? "").localeCompare(b.member.trainer_name ?? ""));
+    const progress = ranked.find((row) => row.member.viewer_id === member.viewer_id)?.progress ?? null;
+    return { member, club: circle.name, progress, topTrainers: ranked.slice(0, 5) };
   }));
   return results;
 }
@@ -163,8 +179,9 @@ export default function ExileQuota() {
               ) : (
                 <>
                   <p className="Club-lead">{dates.formatRange(result.week.start, result.week.end)} (JST)</p>
-                  {result.matches.map(({ member, club, progress }) => (
-                    <section key={member.viewer_id} className="Club-combined ExileQuota-result">
+                  {result.matches.map(({ member, club, progress, topTrainers }) => (
+                    <section key={member.viewer_id}>
+                    <div className="Club-combined ExileQuota-result">
                       <div className="ExileQuota-details">
                       <h2>{member.trainer_name} · {club}</h2>
                       {result.matches.length > 1 && <p>Trainer ID {member.viewer_id}</p>}
@@ -182,6 +199,23 @@ export default function ExileQuota() {
                       )}
                       </div>
                       {progress && <QuotaPercentage progress={progress} />}
+                    </div>
+                    <div className="ExileQuota-leaderboard">
+                      <h2>Top 5 trainers · {club}</h2>
+                      <p className="Club-lead">Fans earned this week</p>
+                      {topTrainers.length > 0 ? (
+                        <ol>
+                          {topTrainers.map((row) => (
+                            <li key={row.member.viewer_id}>
+                              <span>{row.member.trainer_name || `Trainer ${row.member.viewer_id}`}</span>
+                              <strong>{fans.format(row.progress.earned)}</strong>
+                            </li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <p>Weekly fan data is unavailable.</p>
+                      )}
+                    </div>
                     </section>
                   ))}
                 </>

@@ -2,6 +2,38 @@
   max-width: 38rem;
 }
 
+.ExileQuota-leaderboard {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+}
+
+.ExileQuota-leaderboard ol {
+  margin: 0;
+  padding-left: 1.75rem;
+}
+
+.ExileQuota-leaderboard li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ExileQuota-leaderboard li:last-child {
+  border-bottom: 0;
+}
+
+.ExileQuota-leaderboard li span {
+  overflow-wrap: anywhere;
+}
+
+.ExileQuota-leaderboard li strong {
+  display: block;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
 .ExileQuota-admin {
   position: relative;
 }
