@@ -60,6 +60,7 @@ export default function QuotaAdmin({ onSaved }) {
   return (
     <details className="ExileQuota-admin">
       <summary>Admin</summary>
+      <div className="ExileQuota-admin-panel">
       {token ? (
         <form onSubmit={save}>
           {CLUBS.map(([id, name]) => (
@@ -94,6 +95,7 @@ export default function QuotaAdmin({ onSaved }) {
         </form>
       )}
       <p role="status">{busy ? "Please wait…" : message}</p>
+      </div>
     </details>
   );
 }
