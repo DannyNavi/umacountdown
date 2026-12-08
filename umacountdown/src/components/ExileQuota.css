@@ -3,7 +3,21 @@
 }
 
 .ExileQuota-admin {
-  margin-top: 1.5rem;
+  position: relative;
+}
+
+.ExileQuota-admin-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.ExileQuota-admin[open] {
+  width: min(22rem, 100%);
+}
+
+.ExileQuota-admin summary {
+  text-align: right;
 }
 
 .ExileQuota-admin summary {

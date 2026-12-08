@@ -132,6 +132,9 @@ export default function ExileQuota() {
   return (
     <main className="Club-page">
       <div className="Club-wrap ExileQuota-wrap">
+        <div className="ExileQuota-admin-bar">
+          <QuotaAdmin onSaved={() => setResult(null)} />
+        </div>
         <h1>Quota Check</h1>
         <ResetCountdown />
 
@@ -186,7 +189,6 @@ export default function ExileQuota() {
             </>
           )}
         </div>
-        <QuotaAdmin onSaved={() => setResult(null)} />
       </div>
     </main>
   );
