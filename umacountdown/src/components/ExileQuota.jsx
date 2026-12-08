@@ -31,6 +31,27 @@ function ResetCountdown() {
   );
 }
 
+function QuotaPercentage({ progress }) {
+  const percent = progress.target === 0
+    ? 100
+    : Math.min(100, Math.max(0, progress.earned / progress.target * 100));
+  const label = percent.toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+  return (
+    <div
+      className="ExileQuota-percentage"
+      role="progressbar"
+      aria-label="Weekly quota completed"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+      style={{ "--quota-progress": `${percent}%` }}
+    >
+      <span>{label}%</span>
+    </div>
+  );
+}
+
 function matchingMembers(circles, username, week) {
   const matches = new Map();
   for (const { circle, members } of circles) {
@@ -111,7 +132,7 @@ export default function ExileQuota() {
   return (
     <main className="Club-page">
       <div className="Club-wrap ExileQuota-wrap">
-        <h1>Exile Quota Check</h1>
+        <h1>Quota Check</h1>
         <ResetCountdown />
 
         <form className="ExileQuota-form" onSubmit={handleSubmit}>
@@ -135,12 +156,13 @@ export default function ExileQuota() {
           {result && (
             <>
               {result.matches.length === 0 ? (
-                <p className="Club-status">No Exile member found with the username “{result.name}”.</p>
+                <p className="Club-status">No member found with username.</p>
               ) : (
                 <>
                   <p className="Club-lead">{dates.formatRange(result.week.start, result.week.end)} (JST)</p>
                   {result.matches.map(({ member, club, progress }) => (
                     <section key={member.viewer_id} className="Club-combined ExileQuota-result">
+                      <div className="ExileQuota-details">
                       <h2>{member.trainer_name} · {club}</h2>
                       {result.matches.length > 1 && <p>Trainer ID {member.viewer_id}</p>}
                       {progress ? (
@@ -155,6 +177,8 @@ export default function ExileQuota() {
                       ) : (
                         <p>Weekly progress is unavailable because a fan snapshot is missing.</p>
                       )}
+                      </div>
+                      {progress && <QuotaPercentage progress={progress} />}
                     </section>
                   ))}
                 </>

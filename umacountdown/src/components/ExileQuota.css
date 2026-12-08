@@ -88,3 +88,37 @@
   color: var(--accent);
   font-size: 1.35rem;
 }
+
+.ExileQuota-result {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ExileQuota-details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ExileQuota-percentage {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--quota-progress), var(--border) 0);
+}
+
+.ExileQuota-percentage span {
+  display: grid;
+  place-items: center;
+  width: 4.2rem;
+  height: 4.2rem;
+  border-radius: 50%;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
