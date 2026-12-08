@@ -41,7 +41,7 @@ function baselineFans(member, date) {
   return Math.abs(member.daily_fans?.[slot]) || null;
 }
 
-export function weeklyFanProgress(member, previousMonthMember, clubName, week) {
+export function weeklyFanProgress(member, previousMonthMember, clubName, week, quota) {
   const latest = latestFanSnapshot(member, week.today);
   const baselineDate = week.start;
   const baseline = baselineFans(member, baselineDate)
@@ -50,7 +50,8 @@ export function weeklyFanProgress(member, previousMonthMember, clubName, week) {
     return null;
   }
 
-  const target = /dawn/i.test(clubName) ? 14_000_000 : 22_000_000;
+  const targets = { "the agency": 30_000_000, agency: 30_000_000, salvation: 30_000_000, "ag sl7": 20_000_000, "exile dawn": 14_000_000 };
+  const target = quota ?? targets[clubName.trim().toLowerCase()] ?? 22_000_000;
   const earned = latest.fans - baseline;
   return { target, earned, remaining: Math.max(0, target - earned) };
 }

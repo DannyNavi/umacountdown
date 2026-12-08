@@ -19,12 +19,12 @@ test("circleListItems reads uma.moe list shapes", () => {
 test("estimateCombinedRank inserts a merged club and skips Exile IDs", () => {
   const ladder = [
     { circle_id: 1, name: "Alpha", monthly_point: 2_000_000_000, monthly_rank: 1 },
-    { circle_id: 619284325, name: "Exile I", monthly_point: 462_000_000, monthly_rank: 168 },
+    { circle_id: 795535395, name: "The Agency", monthly_point: 462_000_000, monthly_rank: 168 },
     { circle_id: 3, name: "Beta", monthly_point: 1_000_000_000, monthly_rank: 20 },
     { circle_id: 4, name: "Gamma", monthly_point: 400_000_000, monthly_rank: 200 },
   ];
 
-  const result = estimateCombinedRank(1_500_000_000, ladder, [619284325, 676001972]);
+  const result = estimateCombinedRank(1_500_000_000, ladder, [795535395, 288603646]);
   assert.equal(result.rank, 2);
   assert.equal(result.complete, true);
   assert.equal(result.above.name, "Alpha");

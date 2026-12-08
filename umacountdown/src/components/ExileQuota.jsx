@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { EXILE_CIRCLE_IDS, fetchExileCircle } from "../exile/circles";
+import { EXILE_CIRCLE_IDS, fetchExileCircle, quotaRequest } from "../exile/circles";
 import { latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
 import { formatRemaining } from "../formatRemaining";
+import QuotaAdmin from "./QuotaAdmin";
 import "./Club.css";
 import "./ExileQuota.css";
 
@@ -50,20 +51,21 @@ function matchingMembers(circles, username, week) {
 }
 
 async function lookup(username, week) {
+  const quotas = await quotaRequest("/api/exile/quotas");
   const circles = await Promise.all(
     EXILE_CIRCLE_IDS.map((id) => fetchExileCircle(id, week.currentMonth))
   );
   const matches = matchingMembers(circles, username, week);
   const previousMonths = new Map();
   const results = await Promise.all(matches.map(async ({ member, circle }) => {
-    let progress = weeklyFanProgress(member, null, circle.name, week);
+    let progress = weeklyFanProgress(member, null, circle.name, week, quotas[circle.circle_id]);
     if (!progress && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
       if (!previousMonths.has(circle.circle_id)) {
         previousMonths.set(circle.circle_id, fetchExileCircle(circle.circle_id, week.baselineMonth));
       }
       const previous = await previousMonths.get(circle.circle_id);
       const previousMember = previous.members.find(({ viewer_id }) => viewer_id === member.viewer_id);
-      progress = weeklyFanProgress(member, previousMember, circle.name, week);
+      progress = weeklyFanProgress(member, previousMember, circle.name, week, quotas[circle.circle_id]);
     }
     return { member, club: circle.name, progress };
   }));
@@ -160,6 +162,7 @@ export default function ExileQuota() {
             </>
           )}
         </div>
+        <QuotaAdmin onSaved={() => setResult(null)} />
       </div>
     </main>
   );

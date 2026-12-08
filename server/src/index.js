@@ -29,6 +29,7 @@ import {
 } from "./partnerLookup.js";
 import { getVisitStats, recordVisit } from "./visits.js";
 import { addPin, parsePinInput, readPins, removePin } from "./exilePins.js";
+import { readQuotas, validQuotas } from "./exileQuotas.js";
 export { OshiWarsStore } from "./oshiWars/OshiWarsStore.js";
 
 const app = new Hono();
@@ -409,6 +410,25 @@ function requireOshiAdmin(c) {
   }
   return null;
 }
+
+app.get("/api/exile/quotas", async (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json(await readQuotas(c.env));
+});
+
+app.put("/api/exile/quotas", async (c) => {
+  const denied = requireOshiAdmin(c);
+  if (denied) return denied;
+  const quotas = await c.req.json().catch(() => null);
+  if (!validQuotas(quotas)) {
+    return c.json({ error: "Enter a whole fan target from 0 to 1 billion for every club." }, 400);
+  }
+  if (!c.env?.OSHI_WARS_KV) {
+    return c.json({ error: "Quota storage is unavailable." }, 503);
+  }
+  await c.env.OSHI_WARS_KV.put("exile_quotas", JSON.stringify(quotas));
+  return c.json(quotas);
+});
 
 app.get("/api/events", async (c) => {
   const eventsStore = await loadEventsStore(c.env);

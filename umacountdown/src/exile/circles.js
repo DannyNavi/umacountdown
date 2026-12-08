@@ -1,4 +1,11 @@
-export const EXILE_CIRCLE_IDS = [619284325, 676001972, 702265397, 868091297];
+export const EXILE_CIRCLE_IDS = [795535395, 288603646, 702265397, 294758991];
+
+export async function quotaRequest(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "Request failed.");
+  return body;
+}
 
 export async function fetchExileCircle(id, month) {
   const params = new URLSearchParams({ circle_id: id });

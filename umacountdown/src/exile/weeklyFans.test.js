@@ -21,12 +21,16 @@ test("weekly progress uses the Monday baseline and each club's target", () => {
   daily_fans[10] = 123_000_000; // Outside the requested window.
   const member = { year: 2026, month: 11, daily_fans };
 
-  assert.deepEqual(weeklyFanProgress(member, null, "Exile I", week), {
-    target: 22_000_000, earned: 15_000_000, remaining: 7_000_000,
+  assert.deepEqual(weeklyFanProgress(member, null, "The Agency", week), {
+    target: 30_000_000, earned: 15_000_000, remaining: 15_000_000,
   });
-  assert.deepEqual(weeklyFanProgress(member, null, "Exile Dawn", week), {
-    target: 14_000_000, earned: 15_000_000, remaining: 0,
+  assert.deepEqual(weeklyFanProgress(member, null, "AG SL7", week), {
+    target: 20_000_000, earned: 15_000_000, remaining: 5_000_000,
   });
+  assert.deepEqual(weeklyFanProgress(member, null, "The Agency", week, 40_000_000), {
+    target: 40_000_000, earned: 15_000_000, remaining: 25_000_000,
+  });
+  assert.equal(weeklyFanProgress(member, null, "The Agency", week, 0).target, 0);
 });
 
 test("DannyN's Monday report shows 46,616,864 fans and a met quota", () => {
@@ -52,8 +56,8 @@ test("a week that crosses a month boundary can use the prior month's history", (
 
   assert.equal(week.baselineMonth.getUTCMonth(), 8);
   assert.equal(week.currentMonth.getUTCMonth(), 9);
-  assert.equal(weeklyFanProgress(member, null, "Exile II", week), null);
-  assert.deepEqual(weeklyFanProgress(member, previous, "Exile II", week), {
-    target: 22_000_000, earned: 20_000_000, remaining: 2_000_000,
+  assert.equal(weeklyFanProgress(member, null, "Salvation", week), null);
+  assert.deepEqual(weeklyFanProgress(member, previous, "Salvation", week), {
+    target: 30_000_000, earned: 20_000_000, remaining: 10_000_000,
   });
 });
