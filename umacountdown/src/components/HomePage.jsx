@@ -1,5 +1,5 @@
 import { Link } from "react-router"
-import { Clock, Camera } from "lucide-react"
+import { Clock, Camera, CircleGauge } from "lucide-react"
 
 import "./HomePage.css"
 
@@ -20,6 +20,13 @@ export default function HomePage(){
                     <h2>Parent Share</h2>
                     <Link to="/parent" aria-label="Parent Share">
                         <Camera />
+                    </Link>
+                </div>
+
+                <div className="LinkCard">
+                    <h2>Quota Check</h2>
+                    <Link to="/exile" aria-label="Quota Check">
+                        <CircleGauge />
                     </Link>
                 </div>
 
