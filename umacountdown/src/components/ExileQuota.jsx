@@ -53,10 +53,13 @@ function QuotaPercentage({ progress }) {
 }
 
 function matchingMembers(circles, username, week) {
+  const trainerId = username.replace(/\s/g, "");
   const matches = new Map();
   for (const { circle, members } of circles) {
     for (const member of members) {
-      if (member.trainer_name?.trim().toLowerCase() !== username) continue;
+      const nameMatches = member.trainer_name?.trim().toLowerCase() === username;
+      const idMatches = String(member.viewer_id) === trainerId;
+      if (!nameMatches && !idMatches) continue;
 
       // A transfer can leave the same trainer in multiple monthly club histories.
       const snapshot = latestFanSnapshot(member, week.today);
@@ -155,7 +158,7 @@ export default function ExileQuota() {
         <ResetCountdown />
 
         <form className="ExileQuota-form" onSubmit={handleSubmit}>
-          <label htmlFor="exile-username">Trainer username</label>
+          <label htmlFor="exile-username">Username or trainer ID</label>
           <div className="ExileQuota-fields">
             <input
               id="exile-username"
@@ -175,7 +178,7 @@ export default function ExileQuota() {
           {result && (
             <>
               {result.matches.length === 0 ? (
-                <p className="Club-status">No member found with username.</p>
+                <p className="Club-status">No member found with that username or trainer ID.</p>
               ) : (
                 <>
                   <p className="Club-lead">{dates.formatRange(result.week.start, result.week.end)} (JST)</p>
