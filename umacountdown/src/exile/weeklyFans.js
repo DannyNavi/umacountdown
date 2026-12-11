@@ -1,6 +1,14 @@
 const DAY_MS = 24 * 60 * 60 * 1000;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
+export function clubQuotaCompletion(progressRows) {
+  const included = progressRows.filter((progress) => progress && progress.earned > 0);
+  if (!included.length) return { percent: null, count: 0 };
+  const total = included.reduce((sum, progress) =>
+    sum + (progress.target === 0 ? 100 : Math.min(100, progress.earned / progress.target * 100)), 0);
+  return { percent: total / included.length, count: included.length };
+}
+
 export function quotaWeek(now = Date.now()) {
   // Store JST calendar dates at UTC midnight for date arithmetic and formatting.
   const today = Math.floor((now + JST_OFFSET_MS) / DAY_MS) * DAY_MS;

@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { hasWeeklyFanBaseline, quotaWeek, weeklyFanProgress } from "./weeklyFans.js";
+import { clubQuotaCompletion, hasWeeklyFanBaseline, quotaWeek, weeklyFanProgress } from "./weeklyFans.js";
+
+test("club completion excludes zero and missing progress and caps each member at 100 percent", () => {
+  assert.deepEqual(clubQuotaCompletion([
+    { earned: 15_000_000, target: 30_000_000 },
+    { earned: 60_000_000, target: 30_000_000 },
+    { earned: 0, target: 30_000_000 },
+    null,
+  ]), { percent: 75, count: 2 });
+  assert.deepEqual(clubQuotaCompletion([{ earned: 0, target: 30_000_000 }]), { percent: null, count: 0 });
+  assert.deepEqual(clubQuotaCompletion([{ earned: 1, target: 0 }]), { percent: 100, count: 1 });
+});
 
 test("the report keeps the closing week through Monday JST and switches on Tuesday", () => {
   const beforeReset = quotaWeek(Date.parse("2026-11-09T14:59:59Z"));

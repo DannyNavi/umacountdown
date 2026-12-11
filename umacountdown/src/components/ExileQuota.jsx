@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { EXILE_CIRCLE_IDS, fetchExileCircle, quotaRequest } from "../exile/circles";
-import { hasWeeklyFanBaseline, latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
+import { clubQuotaCompletion, hasWeeklyFanBaseline, latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
 import { formatRemaining } from "../formatRemaining";
 import QuotaAdmin from "./QuotaAdmin";
 import "./Club.css";
@@ -109,7 +109,8 @@ async function lookup(username, week) {
       b.progress.earned - a.progress.earned
       || (a.member.trainer_name ?? "").localeCompare(b.member.trainer_name ?? ""));
     const progress = ranked.find((row) => row.member.viewer_id === member.viewer_id)?.progress ?? null;
-    return { member, club: circle.name, progress, topTrainers: ranked.slice(0, 5) };
+    const completion = clubQuotaCompletion(ranked.map((row) => row.progress));
+    return { member, club: circle.name, progress, topTrainers: ranked.slice(0, 5), completion };
   }));
   return results;
 }
@@ -125,6 +126,7 @@ export default function ExileQuota() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -154,7 +156,7 @@ export default function ExileQuota() {
     <main className="Club-page">
       <div className="Club-wrap ExileQuota-wrap">
         <div className="ExileQuota-admin-bar">
-          <QuotaAdmin onSaved={() => setResult(null)} />
+          <QuotaAdmin onSaved={() => setResult(null)} onLoginChange={setIsAdmin} />
         </div>
         <h1>Quota Check</h1>
         <ResetCountdown />
@@ -184,7 +186,7 @@ export default function ExileQuota() {
               ) : (
                 <>
                   <p className="Club-lead">{dates.formatRange(result.week.start, result.week.end)} (JST)</p>
-                  {result.matches.map(({ member, club, progress, topTrainers }) => (
+                  {result.matches.map(({ member, club, progress, topTrainers, completion }) => (
                     <section key={member.viewer_id}>
                     <div className="Club-combined ExileQuota-result">
                       <div className="ExileQuota-details">
@@ -205,6 +207,19 @@ export default function ExileQuota() {
                       </div>
                       {progress && <QuotaPercentage progress={progress} />}
                     </div>
+                    {isAdmin && (
+                      <div className="Club-combined">
+                        <h2>{club} quota completion</h2>
+                        {completion.percent === null ? (
+                          <p>No members with weekly progress yet.</p>
+                        ) : (
+                          <>
+                            <strong>{completion.percent.toLocaleString("en-US", { maximumFractionDigits: 1 })}%</strong>
+                            <p>Average across {completion.count} members with weekly progress. Each member counts up to 100%.</p>
+                          </>
+                        )}
+                      </div>
+                    )}
                     <div className="ExileQuota-leaderboard">
                       <h2>Top 5 trainers · {club}</h2>
                       <p className="Club-lead">Fans earned this week</p>

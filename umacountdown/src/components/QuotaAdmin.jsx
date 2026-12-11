@@ -8,7 +8,7 @@ const CLUBS = [
   [294758991, "AG SL7"],
 ];
 
-export default function QuotaAdmin({ onSaved }) {
+export default function QuotaAdmin({ onSaved, onLoginChange }) {
   const [token, setToken] = useState("");
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
@@ -29,6 +29,7 @@ export default function QuotaAdmin({ onSaved }) {
       const current = await quotaRequest("/api/exile/quotas");
       setQuotas(current);
       setToken(auth.token);
+      onLoginChange(true);
       setPassword("");
     } catch (error) {
       setMessage(error.message);
@@ -79,7 +80,7 @@ export default function QuotaAdmin({ onSaved }) {
             </label>
           ))}
           <button disabled={busy}>Save quotas</button>
-          <button type="button" disabled={busy} onClick={() => { setToken(""); setQuotas(null); setMessage(""); }}>Log out</button>
+          <button type="button" disabled={busy} onClick={() => { setToken(""); setQuotas(null); setMessage(""); onLoginChange(false); }}>Log out</button>
         </form>
       ) : (
         <form onSubmit={login}>
