@@ -45,15 +45,24 @@ export function hasWeeklyFanBaseline(member, week) {
   return baselineFans(member, week.start) !== null;
 }
 
+function reviewedTransferBaseline(member, week) {
+  // User-approved substitute for AttackingYoshi's missing December 7, 2026
+  // baseline: the December 8 snapshot. This is not a global date correction.
+  if (String(member.viewer_id) === "837799311425"
+    && week.start === Date.UTC(2026, 11, 7)
+    && week.today >= Date.UTC(2026, 11, 8)) {
+    return 791_096_469;
+  }
+  return null;
+}
+
 export function weeklyFanProgress(member, previousMonthMember, clubName, week, quota) {
   const latest = latestFanSnapshot(member, week.today);
   const baselineDate = week.start;
-  // TEMPORARY diagnostic: missing baselines count from zero and may inflate
-  // progress/rankings. Revert once the missing-snapshot issue is resolved.
   const baseline = baselineFans(member, baselineDate)
     ?? baselineFans(previousMonthMember, baselineDate)
-    ?? 0;
-  if (!latest || latest.date < baselineDate || latest.fans < baseline) {
+    ?? reviewedTransferBaseline(member, week);
+  if (!latest || baseline === null || latest.date < baselineDate || latest.fans < baseline) {
     return null;
   }
 

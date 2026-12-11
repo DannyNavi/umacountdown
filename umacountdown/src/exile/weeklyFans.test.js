@@ -57,33 +57,36 @@ test("a week that crosses a month boundary can use the prior month's history", (
   assert.equal(week.baselineMonth.getUTCMonth(), 8);
   assert.equal(week.currentMonth.getUTCMonth(), 9);
   assert.equal(hasWeeklyFanBaseline(member, week), false);
-  assert.deepEqual(weeklyFanProgress(member, null, "Salvation", week), {
-    target: 30_000_000, earned: 120_000_000, remaining: 0,
-  });
+  assert.equal(weeklyFanProgress(member, null, "Salvation", week), null);
   assert.deepEqual(weeklyFanProgress(member, previous, "Salvation", week), {
     target: 30_000_000, earned: 20_000_000, remaining: 10_000_000,
   });
 });
 
-test("missing December 7 baseline temporarily counts from zero for AttackingYoshi", () => {
-  const week = quotaWeek(Date.parse("2026-12-10T05:00:00Z"));
-  const member = { year: 2026, month: 12, daily_fans: [
+test("AttackingYoshi uses the approved December 8 snapshot for the missing December 7 baseline", () => {
+  const week = quotaWeek(Date.parse("2026-12-10T20:00:00Z"));
+  const member = { viewer_id: 837799311425, year: 2026, month: 12, daily_fans: [
     -765810304, -770092868, -771140947, -772073391, -772342905,
     -780728763, 0, 791096469, 794369690, 795438940, 802537703,
   ] };
   assert.equal(week.start, Date.UTC(2026, 11, 7));
   assert.equal(hasWeeklyFanBaseline(member, week), false);
   assert.deepEqual(weeklyFanProgress(member, null, "The Agency", week), {
-    target: 30_000_000, earned: 795_438_940, remaining: 0,
+    target: 30_000_000, earned: 11_441_234, remaining: 18_558_766,
   });
+  assert.equal(weeklyFanProgress({ ...member, viewer_id: 123 }, null, "The Agency", week), null);
+  const nextWeek = { ...week, start: Date.UTC(2026, 11, 14), today: Date.UTC(2026, 11, 16) };
+  const laterMember = { ...member, daily_fans: [...member.daily_fans] };
+  laterMember.daily_fans[15] = 810_000_000;
+  assert.equal(weeklyFanProgress(laterMember, null, "The Agency", nextWeek), null);
 });
 
-test("valid signed baselines and historical baselines still take priority over zero", () => {
+test("valid signed baselines and historical baselines take priority over the substitute", () => {
   const week = quotaWeek(Date.parse("2026-12-10T20:00:00Z"));
   const daily_fans = [];
   daily_fans[6] = -780_000_000;
   daily_fans[9] = 795_000_000;
-  const member = { year: 2026, month: 12, daily_fans };
+  const member = { viewer_id: "837799311425", year: 2026, month: 12, daily_fans };
   const previous = { ...member, daily_fans: [] };
   previous.daily_fans[6] = 770_000_000;
   assert.equal(hasWeeklyFanBaseline(member, week), true);
@@ -94,7 +97,7 @@ test("valid signed baselines and historical baselines still take priority over z
   assert.equal(weeklyFanProgress(missing, previous, "The Agency", week).earned, 25_000_000);
 });
 
-test("zero fallback does not accept missing latest totals or invalid reporting windows", () => {
+test("missing baselines, latest totals and invalid reporting windows remain unavailable", () => {
   const week = quotaWeek(Date.parse("2026-12-10T20:00:00Z"));
   const member = { year: 2026, month: 12, daily_fans: [] };
   assert.equal(weeklyFanProgress(member, null, "The Agency", week), null);
