@@ -10,6 +10,7 @@ import Shaz from "./components/Shaz";
 import Club from "./components/Club";
 import Parent, { ParentIdRedirect } from "./components/Parent";
 import ExileQuota from "./components/ExileQuota";
+import ExileWorld from "./components/ExileWorld";
 import VisitTracker from "./components/VisitTracker";
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="parent" element={<Parent/>}/>
           <Route path="parent/:id" element={<ParentIdRedirect/>}/>
           <Route path="exile" element={<ExileQuota/>}/>
+          <Route path="exile-world" element={<ExileWorld/>}/>
         </Routes>
       </BrowserRouter>
     </div>
