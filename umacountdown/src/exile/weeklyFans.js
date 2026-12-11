@@ -41,12 +41,19 @@ function baselineFans(member, date) {
   return Math.abs(member.daily_fans?.[slot]) || null;
 }
 
+export function hasWeeklyFanBaseline(member, week) {
+  return baselineFans(member, week.start) !== null;
+}
+
 export function weeklyFanProgress(member, previousMonthMember, clubName, week, quota) {
   const latest = latestFanSnapshot(member, week.today);
   const baselineDate = week.start;
+  // TEMPORARY diagnostic: missing baselines count from zero and may inflate
+  // progress/rankings. Revert once the missing-snapshot issue is resolved.
   const baseline = baselineFans(member, baselineDate)
-    ?? baselineFans(previousMonthMember, baselineDate);
-  if (!latest || baseline === null || latest.date < baselineDate || latest.fans < baseline) {
+    ?? baselineFans(previousMonthMember, baselineDate)
+    ?? 0;
+  if (!latest || latest.date < baselineDate || latest.fans < baseline) {
     return null;
   }
 

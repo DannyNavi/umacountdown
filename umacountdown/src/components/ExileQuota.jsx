@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { EXILE_CIRCLE_IDS, fetchExileCircle, quotaRequest } from "../exile/circles";
-import { latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
+import { hasWeeklyFanBaseline, latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
 import { formatRemaining } from "../formatRemaining";
 import QuotaAdmin from "./QuotaAdmin";
 import "./Club.css";
@@ -85,8 +85,10 @@ async function lookup(username, week) {
     const clubMembers = circles.find((data) => data.circle.circle_id === circle.circle_id).members;
     const target = quotas[circle.circle_id];
     let previousMembers = [];
+    // The diagnostic zero fallback must not suppress the historical lookup.
     const needsHistory = clubMembers.some((trainer) =>
-      !weeklyFanProgress(trainer, null, circle.name, week, target));
+      !hasWeeklyFanBaseline(trainer, week)
+      || !weeklyFanProgress(trainer, null, circle.name, week, target));
     if (needsHistory && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
       if (!previousMonths.has(circle.circle_id)) {
         previousMonths.set(circle.circle_id, fetchExileCircle(circle.circle_id, week.baselineMonth));
