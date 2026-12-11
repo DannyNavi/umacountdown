@@ -85,7 +85,7 @@ async function lookup(username, week) {
     const clubMembers = circles.find((data) => data.circle.circle_id === circle.circle_id).members;
     const target = quotas[circle.circle_id];
     let previousMembers = [];
-    // The diagnostic zero fallback must not suppress the historical lookup.
+    // A baseline substitute must not suppress the historical lookup.
     const needsHistory = clubMembers.some((trainer) =>
       !hasWeeklyFanBaseline(trainer, week)
       || !weeklyFanProgress(trainer, null, circle.name, week, target));
