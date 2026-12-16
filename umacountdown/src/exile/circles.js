@@ -1,4 +1,36 @@
-export const EXILE_CIRCLE_IDS = [795535395, 288603646, 702265397, 294758991];
+import { hasWeeklyFanBaseline, weeklyFanProgress } from "./weeklyFans";
+
+export const EXILE_CLUBS = [
+  { id: 795535395, name: "The Agency", slug: "the-agency" },
+  { id: 288603646, name: "Salvation", slug: "salvation" },
+  { id: 702265397, name: "Exile III", slug: "exile-iii" },
+  { id: 294758991, name: "AG SL7", slug: "ag-sl7" },
+];
+export const EXILE_CIRCLE_IDS = EXILE_CLUBS.map((club) => club.id);
+
+export async function loadClubProgress(data, week, target) {
+  const { circle, members } = data;
+  let previousMembers = [];
+  const needsHistory = members.some((trainer) =>
+    !hasWeeklyFanBaseline(trainer, week)
+    || !weeklyFanProgress(trainer, null, circle.name, week, target));
+  if (needsHistory && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
+    const previous = await fetchExileCircle(circle.circle_id, week.baselineMonth);
+    previousMembers = previous.members;
+  }
+  return members.map((member) => ({
+    member,
+    progress: weeklyFanProgress(
+      member,
+      previousMembers.find(({ viewer_id }) => viewer_id === member.viewer_id),
+      circle.name,
+      week,
+      target,
+    ),
+  })).sort((a, b) =>
+    (b.progress?.earned ?? -1) - (a.progress?.earned ?? -1)
+    || (a.member.trainer_name ?? "").localeCompare(b.member.trainer_name ?? ""));
+}
 
 export async function quotaRequest(path, options) {
   const response = await fetch(path, options);

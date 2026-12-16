@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { EXILE_CIRCLE_IDS, fetchExileCircle, quotaRequest } from "../exile/circles";
-import { clubQuotaCompletion, hasWeeklyFanBaseline, latestFanSnapshot, quotaWeek, weeklyFanProgress } from "../exile/weeklyFans";
+import { Link } from "react-router-dom";
+import { EXILE_CLUBS, EXILE_CIRCLE_IDS, fetchExileCircle, loadClubProgress, quotaRequest } from "../exile/circles";
+import { clubQuotaCompletion, latestFanSnapshot, quotaWeek } from "../exile/weeklyFans";
 import { formatRemaining } from "../formatRemaining";
 import QuotaAdmin from "./QuotaAdmin";
 import "./Club.css";
@@ -80,37 +81,13 @@ async function lookup(username, week) {
     EXILE_CIRCLE_IDS.map((id) => fetchExileCircle(id, week.currentMonth))
   );
   const matches = matchingMembers(circles, username, week);
-  const previousMonths = new Map();
   const results = await Promise.all(matches.map(async ({ member, circle }) => {
-    const clubMembers = circles.find((data) => data.circle.circle_id === circle.circle_id).members;
-    const target = quotas[circle.circle_id];
-    let previousMembers = [];
-    // A baseline substitute must not suppress the historical lookup.
-    const needsHistory = clubMembers.some((trainer) =>
-      !hasWeeklyFanBaseline(trainer, week)
-      || !weeklyFanProgress(trainer, null, circle.name, week, target));
-    if (needsHistory && week.baselineMonth.getUTCMonth() !== week.currentMonth.getUTCMonth()) {
-      if (!previousMonths.has(circle.circle_id)) {
-        previousMonths.set(circle.circle_id, fetchExileCircle(circle.circle_id, week.baselineMonth));
-      }
-      const previous = await previousMonths.get(circle.circle_id);
-      previousMembers = previous.members;
-    }
-    const ranked = clubMembers.map((trainer) => ({
-      member: trainer,
-      progress: weeklyFanProgress(
-        trainer,
-        previousMembers.find(({ viewer_id }) => viewer_id === trainer.viewer_id),
-        circle.name,
-        week,
-        target,
-      ),
-    })).filter((row) => row.progress !== null).sort((a, b) =>
-      b.progress.earned - a.progress.earned
-      || (a.member.trainer_name ?? "").localeCompare(b.member.trainer_name ?? ""));
+    const data = circles.find((item) => item.circle.circle_id === circle.circle_id);
+    const rows = await loadClubProgress(data, week, quotas[circle.circle_id]);
+    const ranked = rows.filter((row) => row.progress !== null);
     const progress = ranked.find((row) => row.member.viewer_id === member.viewer_id)?.progress ?? null;
     const completion = clubQuotaCompletion(ranked.map((row) => row.progress));
-    return { member, club: circle.name, progress, topTrainers: ranked.slice(0, 5), completion };
+    return { member, club: circle.name, clubId: circle.circle_id, progress, topTrainers: ranked.slice(0, 5), completion };
   }));
   return results;
 }
@@ -186,7 +163,7 @@ export default function ExileQuota() {
               ) : (
                 <>
                   <p className="Club-lead">{dates.formatRange(result.week.start, result.week.end)} (JST)</p>
-                  {result.matches.map(({ member, club, progress, topTrainers, completion }) => (
+                  {result.matches.map(({ member, club, clubId, progress, topTrainers, completion }) => (
                     <section key={member.viewer_id}>
                     <div className="Club-combined ExileQuota-result">
                       <div className="ExileQuota-details">
@@ -222,6 +199,7 @@ export default function ExileQuota() {
                     )}
                     <div className="ExileQuota-leaderboard">
                       <h2>Top 5 trainers · {club}</h2>
+                      <Link to={`/exile/${EXILE_CLUBS.find((item) => item.id === Number(clubId))?.slug ?? clubId}`}>View everyone’s quota progress</Link>
                       <p className="Club-lead">Fans earned this week</p>
                       {topTrainers.length > 0 ? (
                         <ol>

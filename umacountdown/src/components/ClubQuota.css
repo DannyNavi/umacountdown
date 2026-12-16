@@ -1,0 +1,35 @@
+.ClubQuota-wrap {
+  max-width: 1200px;
+}
+
+.ClubQuota-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.ClubQuota-nav [aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.ClubQuota-wrap > button {
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.ClubQuota-table td,
+.ClubQuota-table th {
+  border-right: 1px solid var(--border);
+}
+
+.ClubQuota-table tbody th {
+  background: var(--code-bg);
+}
+
+.ClubQuota-table tbody tr:nth-child(even) td,
+.ClubQuota-table tbody tr:nth-child(even) th {
+  background: #23242c;
+}
