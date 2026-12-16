@@ -2,9 +2,8 @@ import { hasWeeklyFanBaseline, weeklyFanProgress } from "./weeklyFans";
 
 export const EXILE_CLUBS = [
   { id: 795535395, name: "The Agency", slug: "the-agency" },
-  { id: 288603646, name: "Salvation", slug: "salvation" },
-  { id: 702265397, name: "Exile III", slug: "exile-iii" },
-  { id: 294758991, name: "AG SL7", slug: "ag-sl7" },
+  { id: 288603646, name: "UmaChain", slug: "umachain" },
+  { id: 294758991, name: "Feature Act", slug: "feature-act" },
 ];
 export const EXILE_CIRCLE_IDS = EXILE_CLUBS.map((club) => club.id);
 
@@ -51,5 +50,6 @@ export async function fetchExileCircle(id, month) {
   if (!data.circle?.name || !Array.isArray(data.members)) {
     throw new Error(`Invalid club data for ${id}`);
   }
-  return data;
+  const club = EXILE_CLUBS.find((item) => item.id === Number(id));
+  return { ...data, circle: { ...data.circle, name: club?.name ?? data.circle.name } };
 }

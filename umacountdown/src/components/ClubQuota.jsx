@@ -40,7 +40,6 @@ export default function ClubQuota() {
   return (
     <main className="Club-page">
       <div className="Club-wrap ClubQuota-wrap">
-        <Link to="/exile">Quota Check</Link>
         <h1>{club ? `${club.name} quota progress` : "Club not found"}</h1>
         <nav className="ClubQuota-nav" aria-label="Club quota sheets">
           {EXILE_CLUBS.map((item) => (

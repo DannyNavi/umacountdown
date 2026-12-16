@@ -7,6 +7,7 @@
   flex-wrap: wrap;
   gap: 1rem;
   margin: 1rem 0;
+  padding-top: 1rem;
 }
 
 .ClubQuota-nav [aria-current="page"] {

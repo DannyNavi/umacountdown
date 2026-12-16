@@ -35,7 +35,7 @@ test("weekly progress uses the Monday baseline and each club's target", () => {
   assert.deepEqual(weeklyFanProgress(member, null, "The Agency", week), {
     target: 30_000_000, earned: 15_000_000, remaining: 15_000_000,
   });
-  assert.deepEqual(weeklyFanProgress(member, null, "AG SL7", week), {
+  assert.deepEqual(weeklyFanProgress(member, null, "Feature Act", week), {
     target: 20_000_000, earned: 15_000_000, remaining: 5_000_000,
   });
   assert.deepEqual(weeklyFanProgress(member, null, "The Agency", week, 40_000_000), {
@@ -68,8 +68,8 @@ test("a week that crosses a month boundary can use the prior month's history", (
   assert.equal(week.baselineMonth.getUTCMonth(), 8);
   assert.equal(week.currentMonth.getUTCMonth(), 9);
   assert.equal(hasWeeklyFanBaseline(member, week), false);
-  assert.equal(weeklyFanProgress(member, null, "Salvation", week), null);
-  assert.deepEqual(weeklyFanProgress(member, previous, "Salvation", week), {
+  assert.equal(weeklyFanProgress(member, null, "UmaChain", week), null);
+  assert.deepEqual(weeklyFanProgress(member, previous, "UmaChain", week), {
     target: 30_000_000, earned: 20_000_000, remaining: 10_000_000,
   });
 });

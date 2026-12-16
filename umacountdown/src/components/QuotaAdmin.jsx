@@ -1,12 +1,5 @@
 import { useState } from "react";
-import { quotaRequest } from "../exile/circles";
-
-const CLUBS = [
-  [795535395, "The Agency"],
-  [288603646, "Salvation"],
-  [702265397, "Exile III"],
-  [294758991, "AG SL7"],
-];
+import { EXILE_CLUBS, quotaRequest } from "../exile/circles";
 
 export default function QuotaAdmin({ onSaved, onLoginChange }) {
   const [token, setToken] = useState("");
@@ -64,7 +57,7 @@ export default function QuotaAdmin({ onSaved, onLoginChange }) {
       <div className="ExileQuota-admin-panel">
       {token ? (
         <form onSubmit={save}>
-          {CLUBS.map(([id, name]) => (
+          {EXILE_CLUBS.map(({ id, name }) => (
             <label key={id}>
               {name} weekly fans
               <input

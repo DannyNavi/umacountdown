@@ -74,7 +74,7 @@ export function weeklyFanProgress(member, previousMonthMember, clubName, week, q
     return null;
   }
 
-  const targets = { "the agency": 30_000_000, agency: 30_000_000, salvation: 30_000_000, "ag sl7": 20_000_000, "exile dawn": 14_000_000 };
+  const targets = { "the agency": 30_000_000, agency: 30_000_000, umachain: 30_000_000, salvation: 30_000_000, "feature act": 20_000_000, "ag sl7": 20_000_000, "exile dawn": 14_000_000 };
   const target = quota ?? targets[clubName.trim().toLowerCase()] ?? 22_000_000;
   const earned = latest.fans - baseline;
   return { target, earned, remaining: Math.max(0, target - earned) };

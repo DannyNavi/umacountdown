@@ -1,7 +1,6 @@
 export const DEFAULT_QUOTAS = {
   795535395: 30_000_000,
   288603646: 30_000_000,
-  702265397: 22_000_000,
   294758991: 20_000_000,
 };
 
@@ -14,5 +13,7 @@ export function validQuotas(value) {
 
 export async function readQuotas(env) {
   const saved = await env?.OSHI_WARS_KV?.get("exile_quotas", "json");
-  return validQuotas(saved) ? saved : { ...DEFAULT_QUOTAS };
+  // Project legacy settings onto the current roster to preserve edited quotas.
+  const current = Object.fromEntries(Object.keys(DEFAULT_QUOTAS).map((id) => [id, saved?.[id]]));
+  return validQuotas(current) ? current : { ...DEFAULT_QUOTAS };
 }

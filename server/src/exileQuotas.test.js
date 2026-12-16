@@ -13,5 +13,6 @@ test("quota validation rejects incomplete, unknown, negative and fractional targ
 test("saved quotas replace defaults and invalid stored data falls back safely", async () => {
   const saved = { ...DEFAULT_QUOTAS, 795535395: 35_000_000 };
   assert.deepEqual(await readQuotas({ OSHI_WARS_KV: { get: async () => saved } }), saved);
+  assert.deepEqual(await readQuotas({ OSHI_WARS_KV: { get: async () => ({ ...saved, 702265397: 22_000_000 }) } }), saved);
   assert.deepEqual(await readQuotas({ OSHI_WARS_KV: { get: async () => ({}) } }), DEFAULT_QUOTAS);
 });
